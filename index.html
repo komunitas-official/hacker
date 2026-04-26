@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TERMINAL - ROOT ACCESS</title>
+    <style>
+        :root {
+            --neon-green: #0f0;
+            --dark-bg: #050505;
+            --dim-green: #003b00;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            background: var(--dark-bg);
+            color: var(--neon-green);
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+        }
+
+        /* 1. Matrix Background */
+        #matrix {
+            position: fixed;
+            top: 0; left: 0;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        /* Layout */
+        .container {
+            display: grid;
+            grid-template-columns: 300px 1fr 300px;
+            grid-template-rows: 60px 1fr 200px;
+            height: 100vh;
+            gap: 10px;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .panel {
+            border: 1px solid var(--neon-green);
+            background: rgba(0, 20, 0, 0.8);
+            padding: 15px;
+            box-shadow: 0 0 10px var(--dim-green);
+            position: relative;
+        }
+
+        /* Header */
+        header { grid-column: 1 / 4; display: flex; justify-content: space-between; align-items: center; }
+        .glitch { font-size: 1.5rem; font-weight: bold; text-transform: uppercase; letter-spacing: 5px; }
+
+        /* 2. Terminal */
+        #terminal {
+            grid-column: 2;
+            overflow-y: auto;
+            font-size: 0.9rem;
+        }
+
+        /* 4. Health Bars */
+        .stat-bar {
+            height: 10px;
+            background: var(--dim-green);
+            margin: 10px 0;
+            position: relative;
+        }
+        .stat-fill {
+            height: 100%;
+            background: var(--neon-green);
+            width: 50%;
+            transition: width 0.5s;
+        }
+
+        /* 7. Radar */
+        .radar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 2px solid var(--neon-green);
+            margin: 20px auto;
+            position: relative;
+            background: radial-gradient(circle, var(--dim-green) 0%, transparent 70%);
+        }
+        .radar::after {
+            content: "";
+            position: absolute;
+            width: 50%;
+            height: 2px;
+            background: var(--neon-green);
+            top: 50%; left: 50%;
+            transform-origin: left;
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* 5. Access Alert */
+        .alert {
+            color: red;
+            border-color: red;
+            animation: blink 0.8s infinite;
+            text-align: center;
+        }
+
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } }
+
+        input {
+            background: transparent;
+            border: none;
+            color: var(--neon-green);
+            outline: none;
+            width: 80%;
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="container">
+    <header class="panel">
+        <div class="glitch">SYSTEM STATUS: BREACH IN PROGRESS</div>
+        <div id="clock">00:00:00</div>
+    </header>
+
+    <aside class="panel">
+        <h3>SYSTEM HEALTH</h3>
+        CPU <div class="stat-bar"><div id="cpu-bar" class="stat-fill"></div></div>
+        RAM <div class="stat-bar"><div id="ram-bar" class="stat-fill" style="width:70%"></div></div>
+        NET <div class="stat-bar"><div id="net-bar" class="stat-fill" style="width:30%"></div></div>
+        
+        <div class="radar"></div>
+        <p style="text-align:center">SCANNING NEARBY IPS...</p>
+    </aside>
+
+    <main id="terminal" class="panel">
+        <div id="log">
+            <div>[INFO] Initializing handshake...</div>
+            <div>[SUCCESS] Connection established to 192.168.1.1</div>
+            <div>[WARNING] Firewall detected. Attempting bypass...</div>
+        </div>
+        <div style="margin-top: 10px;">
+            <span>root@kali:~# </span><input type="text" id="commandInput" autofocus>
+        </div>
+    </main>
+
+    <aside class="panel">
+        <div class="panel alert">SECURITY BREACH DETECTED</div>
+        <div style="margin-top:20px">
+            <h4>TARGET INFO</h4>
+            <p>IP: 142.250.190.46</p>
+            <p>LOC: Unknown (Proxy)</p>
+            <p>OS: Linux Kernel 5.4</p>
+        </div>
+        <div id="decryption-box" style="word-break: break-all; font-size: 0.7rem;">
+            ASY721-X99-PRO-ENCRYPTED
+        </div>
+    </aside>
+
+    <footer class="panel" style="grid-column: 1 / 4; font-size: 0.8rem; overflow: hidden;">
+        <div id="streamer"></div>
+    </footer>
+</div>
+
+<script>
+    // 1. Matrix Effect
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿ";
+    const fontSize = 14;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function drawMatrix() {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#0f0";
+        ctx.font = fontSize + "px monospace";
+        for (let i = 0; i < drops.length; i++) {
+            const text = chars[Math.floor(Math.random() * chars.length)];
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+        }
+    }
+
+    // 2. Terminal Logic
+    const input = document.getElementById('commandInput');
+    const log = document.getElementById('log');
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            const cmd = input.value;
+            const newLine = document.createElement('div');
+            newLine.textContent = `root@kali:~# ${cmd}`;
+            log.appendChild(newLine);
+            
+            // Simple command responses
+            const response = document.createElement('div');
+            if(cmd === 'help') response.textContent = "Available: scan, brute-force, clear, exit";
+            else if(cmd === 'scan') response.textContent = "Scanning network... 4 hosts found.";
+            else response.textContent = "Command not found. Accessing backup protocols...";
+            
+            log.appendChild(response);
+            input.value = '';
+            document.getElementById('terminal').scrollTop = document.getElementById('terminal').scrollHeight;
+        }
+    });
+
+    // 3. Clock & Stats Update
+    setInterval(() => {
+        document.getElementById('clock').textContent = new Date().toLocaleTimeString();
+        document.getElementById('cpu-bar').style.width = Math.floor(Math.random() * 100) + "%";
+        
+        // 9. Data Streamer
+        const streamer = document.getElementById('streamer');
+        const logEntry = document.createElement('span');
+        logEntry.textContent = Math.random().toString(36).substring(2, 15) + " ";
+        streamer.appendChild(logEntry);
+        if(streamer.childNodes.length > 50) streamer.removeChild(streamer.firstChild);
+    }, 1000);
+
+    setInterval(drawMatrix, 50);
+</script>
+
+</body>
+</html>
